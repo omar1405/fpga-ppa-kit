@@ -1,0 +1,2 @@
+part xczu7ev-ffvc1156-2-e
+clock_ns 2.5

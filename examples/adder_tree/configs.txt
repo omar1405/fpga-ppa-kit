@@ -1,0 +1,5 @@
+# NAME TOP CLK_NS PARAMS
+# Trees of 2, 4 and 6 levels.
+add_n4_w16 adder_tree 2.5 N=4,W=16,SIGNED=0
+add_n16_w16 adder_tree 2.5 N=16,W=16,SIGNED=0
+add_n64_w32 adder_tree 2.5 N=64,W=32,SIGNED=0

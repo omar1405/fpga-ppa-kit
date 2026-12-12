@@ -1,0 +1,36 @@
+
+7. Printing statistics.
+
+=== blk ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       94 wires
+      157 wire bits
+       17 public wires
+       55 public wire bits
+        8 ports
+       22 port bits
+      100 cells
+        1   $scopeinfo
+        6   CARRY4
+        2   DSP48E2
+        3   FDCE
+       33   FDRE
+        2   FDSE
+        7   INV
+        1   LUT1
+        4   LUT2
+        1   LUT3
+        2   LUT4
+        3   LUT5
+       20   LUT6
+        2   MUXF7
+        1   MUXF8
+        1   RAM32M16
+        3   RAM64X1D
+        3   RAMB18E2
+        2   RAMB36E2
+        4   SRL16E
+        1   SRLC32E
+

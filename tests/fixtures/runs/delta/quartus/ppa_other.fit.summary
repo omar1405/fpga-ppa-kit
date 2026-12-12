@@ -1,0 +1,8 @@
+Fitter Status : Successful - Sat Dec 12 00:00:00 2026
+Quartus Prime Version : 99.1.0 Build 1 01/01/2099 SC Pro Edition
+Device : A3CZ999XX00XX0S
+Logic utilization (in ALMs) : 1,077 / 45,000 ( 2 % )
+Total dedicated logic registers : 990
+Total block memory bits : 1,048,576 / 5,365,760 ( 20 % )
+Total RAM Blocks : 52 / 262 ( 20 % )
+Total DSP Blocks : 0 / 138 ( 0 % )

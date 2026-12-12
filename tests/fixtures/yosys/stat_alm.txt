@@ -1,0 +1,18 @@
+
+=== blk ===
+
+   Number of wires:                 60
+   Number of cells:                 99
+     MISTRAL_ALUT2                   9
+     MISTRAL_ALUT3                   9
+     MISTRAL_ALUT4                   4
+     MISTRAL_ALUT5                   2
+     MISTRAL_ALUT6                   3
+     MISTRAL_ALUT_ARITH             39
+     MISTRAL_FF                     64
+     MISTRAL_M10K                    2
+     MISTRAL_MLAB                    5
+     MISTRAL_MUL18X18                1
+     MISTRAL_MUL27X27                2
+     MISTRAL_NOT                     3
+

@@ -1,0 +1,2 @@
+# RTL of the synchronous FIFO example, relative to the repository root.
+examples/sync_fifo/rtl/sync_fifo.v

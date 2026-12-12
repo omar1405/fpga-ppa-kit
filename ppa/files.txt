@@ -1,0 +1,6 @@
+# RTL files, one per line, relative to the repository root.
+# This repository measures its three example designs.
+examples/common/rtl/skid_buffer.v
+examples/pipelined_multiplier/rtl/mult_pipe.v
+examples/sync_fifo/rtl/sync_fifo.v
+examples/adder_tree/rtl/adder_tree.v

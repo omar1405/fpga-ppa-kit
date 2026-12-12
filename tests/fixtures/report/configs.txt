@@ -1,0 +1,4 @@
+# NAME TOP CLK_NS PARAMS
+alpha blk 2.5 W=8,D=16
+beta blk 2.0 W=32
+gamma other 2.5 -

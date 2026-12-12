@@ -1,0 +1,3 @@
+# RTL of the adder tree example, relative to the repository root.
+examples/common/rtl/skid_buffer.v
+examples/adder_tree/rtl/adder_tree.v

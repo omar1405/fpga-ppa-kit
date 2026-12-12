@@ -1,0 +1,6 @@
+# NAME TOP CLK_NS PARAMS
+# A FIFO small enough for LUT RAM, one that fits a RAMB18, and one that needs
+# several RAMB36.
+fifo_w8_d16 sync_fifo 2.5 DW=8,DEPTH=16
+fifo_w32_d512 sync_fifo 2.5 DW=32,DEPTH=512
+fifo_w64_d2048 sync_fifo 2.5 DW=64,DEPTH=2048

@@ -1,0 +1,10 @@
+config,tool,family,alut,alut_arith,ff,m10k,mlab,dsp,alut2,alut3,alut4,alut5,alut6,alut_not
+mul_s27x18_p1,Yosys 0.70+370,cyclonev,51,0,139,0,0,1,6,45,0,0,0,0
+mul_s27x18_p3,Yosys 0.70+370,cyclonev,51,0,231,0,0,1,6,45,0,0,0,0
+mul_u32x32_p4,Yosys 0.70+370,cyclonev,70,160,391,0,0,4,6,64,0,0,0,0
+fifo_w8_d16,Yosys 0.70+370,cyclonev,20,19,33,0,8,0,6,3,5,3,0,3
+fifo_w32_d512,Yosys 0.70+370,cyclonev,30,39,64,2,0,0,9,9,4,2,3,3
+fifo_w64_d2048,Yosys 0.70+370,cyclonev,35,47,102,13,0,0,10,12,2,5,3,3
+add_n4_w16,Yosys 0.70+370,cyclonev,24,52,93,0,0,0,5,19,0,0,0,0
+add_n16_w16,Yosys 0.70+370,cyclonev,26,266,313,0,0,0,5,21,0,0,0,0
+add_n64_w32,Yosys 0.70+370,cyclonev,44,2136,2221,0,0,0,6,38,0,0,0,0

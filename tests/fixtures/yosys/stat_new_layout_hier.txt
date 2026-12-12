@@ -1,0 +1,49 @@
+
+5. Printing statistics.
+
+=== $paramod\sub\DW=s32'00000000000000000000000000000110 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       24 wires
+       44 wire bits
+       26 cells
+       15   FDRE
+        5   LUT2
+        6   LUT6
+
+=== blk ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       74 wires
+      124 wire bits
+       37 cells
+        6   CARRY4
+       18   FDRE
+       13   LUT2
+        1 submodules
+        1   $paramod\sub\DW=s32'00000000000000000000000000000110
+
+=== design hierarchy ===
+
+        +----------Count including submodules.
+        | 
+       63 blk
+       26 $paramod\sub\DW=s32'00000000000000000000000000000110
+
+        +----------Count including submodules.
+        | 
+       98 wires
+      168 wire bits
+        - memories
+        - memory bits
+        - processes
+       63 cells
+        6   CARRY4
+       33   FDRE
+       18   LUT2
+        6   LUT6
+        1 submodules
+        1   $paramod\sub\DW=s32'00000000000000000000000000000110
+

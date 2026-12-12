@@ -1,0 +1,6 @@
+# NAME TOP CLK_NS PARAMS
+# One DSP block with one and with three register stages, then a multiplier
+# that needs several DSP blocks.
+mul_s27x18_p1 mult_pipe 2.5 AW=27,BW=18,SIGNED=1,STAGES=1
+mul_s27x18_p3 mult_pipe 2.5 AW=27,BW=18,SIGNED=1,STAGES=3
+mul_u32x32_p4 mult_pipe 2.5 AW=32,BW=32,SIGNED=0,STAGES=4

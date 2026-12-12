@@ -1,0 +1,3 @@
+part A3CZ999XX00XX0S
+clock_ns 2.0
+ok 1

@@ -1,0 +1,11 @@
+# NAME TOP CLK_NS PARAMS
+# The configurations of the three example designs (examples/*/configs.txt).
+mul_s27x18_p1 mult_pipe 2.5 AW=27,BW=18,SIGNED=1,STAGES=1
+mul_s27x18_p3 mult_pipe 2.5 AW=27,BW=18,SIGNED=1,STAGES=3
+mul_u32x32_p4 mult_pipe 2.5 AW=32,BW=32,SIGNED=0,STAGES=4
+fifo_w8_d16 sync_fifo 2.5 DW=8,DEPTH=16
+fifo_w32_d512 sync_fifo 2.5 DW=32,DEPTH=512
+fifo_w64_d2048 sync_fifo 2.5 DW=64,DEPTH=2048
+add_n4_w16 adder_tree 2.5 N=4,W=16,SIGNED=0
+add_n16_w16 adder_tree 2.5 N=16,W=16,SIGNED=0
+add_n64_w32 adder_tree 2.5 N=64,W=32,SIGNED=0

@@ -1,0 +1,3 @@
+config,part,tool,clock_ns,wns_ns,wpws_ns,fmax_mhz,lut,lutram,ff,carry,bram,dsp,dyn_power_w,static_power_w
+alpha,xczu7ev-ffvc1156-2-e,Vivado 2099.1,2.5,0.5,0.7,500.0,1234,16,2048,12,0,2,0.012,0.59
+beta,xczu7ev-ffvc1156-2-e,Vivado 2099.1,2.0,-0.25,0.458,444.4,310,0,422,0,0.5,0,0.03,0.59

@@ -1,0 +1,4 @@
+part xczu7ev-ffvc1156-2-e
+clock_ns 2.5
+wns_ns 0.500
+version 2099.1

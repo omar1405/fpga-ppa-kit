@@ -1,0 +1,34 @@
+
+7. Printing statistics.
+
+=== blk ===
+
+   Number of wires:                 94
+   Number of wire bits:            157
+   Number of public wires:          17
+   Number of public wire bits:      55
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 99
+     CARRY4                          6
+     DSP48E2                         2
+     FDCE                            3
+     FDRE                           33
+     FDSE                            2
+     INV                             7
+     LUT1                            1
+     LUT2                            4
+     LUT3                            1
+     LUT4                            2
+     LUT5                            3
+     LUT6                           20
+     MUXF7                           2
+     MUXF8                           1
+     RAM32M16                        1
+     RAM64X1D                        3
+     RAMB18E2                        3
+     RAMB36E2                        2
+     SRL16E                          4
+     SRLC32E                         1
+

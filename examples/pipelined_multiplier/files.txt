@@ -1,0 +1,3 @@
+# RTL of the pipelined multiplier example, relative to the repository root.
+examples/common/rtl/skid_buffer.v
+examples/pipelined_multiplier/rtl/mult_pipe.v

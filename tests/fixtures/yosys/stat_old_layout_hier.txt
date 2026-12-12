@@ -1,0 +1,35 @@
+
+5. Printing statistics.
+
+=== $paramod\sub\DW=6 ===
+
+   Number of wires:                 24
+   Number of wire bits:             44
+   Number of cells:                 26
+     FDRE                           15
+     LUT2                            5
+     LUT6                            6
+
+=== blk ===
+
+   Number of wires:                 74
+   Number of wire bits:            124
+   Number of cells:                 38
+     $paramod\sub\DW=6               1
+     CARRY4                          6
+     FDRE                           18
+     LUT2                           13
+
+=== design hierarchy ===
+
+   blk                               1
+     $paramod\sub\DW=6               1
+
+   Number of wires:                 98
+   Number of wire bits:            168
+   Number of cells:                 63
+     CARRY4                          6
+     FDRE                           33
+     LUT2                           18
+     LUT6                            6
+
