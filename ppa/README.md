@@ -24,4 +24,4 @@ python scripts/ppa_report.py          # refresh README and plots from the CSVs
 python scripts/ppa_report.py --check  # verify the README table matches the CSVs
 ```
 
-The Vivado estimate derives Fmax from the requested period minus worst setup slack, subject to the clock pulse-width limit. Quartus reports its own restricted Fmax. These are block-level timing estimates. Vivado's dynamic power uses vectorless activity estimates at the constrained clock. Yosys runs provide resource counts and ignore the clock constraint. Compare outputs from the same tool, family, and measurement stage.
+The Vivado estimate is the lowest of three limits: the requested period minus the worst setup slack, the minimum clock period of the cells from the report's pulse-width checks, and the data-sheet limit of the global clock buffer, which an out-of-context run does not contain. Quartus reports its own restricted Fmax. These are block-level timing estimates. Vivado's dynamic power uses vectorless activity estimates at the constrained clock. Yosys runs provide resource counts and ignore the clock constraint. Compare outputs from the same tool, family, and measurement stage.

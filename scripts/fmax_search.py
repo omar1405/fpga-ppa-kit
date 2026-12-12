@@ -21,9 +21,10 @@ read the worst negative slack (WNS):
     achieved period = T - WNS            (WNS is negative when timing fails)
     Fmax            = 1 / (T - WNS)
 
-Fmax is capped by the clock pulse-width limit, 1 / (T - WPWS), where WPWS is
-the worst pulse-width slack: the clock buffer and the clock pins of RAM and
-DSP blocks have a minimum period that no amount of pipelining removes.
+Fmax is capped by two limits that no amount of pipelining removes: the
+minimum period of the cells (flip-flops, RAM and DSP blocks), which the timing
+report lists under its pulse-width checks, and the data-sheet limit of the
+global clock buffer, which an out-of-context run does not check.
 ppa/vcad/parse_reports.py applies both steps and stores the result as
 fmax_mhz. For Quartus the timing analyzer reports the (restricted) Fmax
 itself.
@@ -67,20 +68,26 @@ EPS = 1e-9
 # ----------------------------------------------------------------------------
 # Tight-clock arithmetic
 # ----------------------------------------------------------------------------
-def achieved_period(clock_ns, wns_ns, wpws_ns=None):
-    """Shortest clock period the routed design supports, in ns: T - WNS,
-    but not below the pulse-width limit T - WPWS."""
+def achieved_period(clock_ns, wns_ns, wpws_ns=None, min_period_ns=None, buffer_mhz=None):
+    """Shortest clock period the routed design supports, in ns: T - WNS, but
+    not below the cells' minimum period or the clock buffer's.
+
+    Without min_period_ns the worst pulse-width slack stands in (T - WPWS)."""
     period = clock_ns - wns_ns
-    if wpws_ns is not None:
+    if min_period_ns:
+        period = max(period, min_period_ns)
+    elif wpws_ns is not None:
         period = max(period, clock_ns - wpws_ns)
+    if buffer_mhz:
+        period = max(period, 1000.0 / buffer_mhz)
     if period <= 0:
         raise ValueError("slack is larger than the clock period")
     return period
 
 
-def fmax_mhz(clock_ns, wns_ns, wpws_ns=None):
-    """Fmax = 1 / (T - WNS), capped by the pulse-width limit, in MHz."""
-    return 1000.0 / achieved_period(clock_ns, wns_ns, wpws_ns)
+def fmax_mhz(clock_ns, wns_ns, wpws_ns=None, min_period_ns=None, buffer_mhz=None):
+    """Fmax = 1 / (T - WNS), capped by the cell and clock-buffer limits, in MHz."""
+    return 1000.0 / achieved_period(clock_ns, wns_ns, wpws_ns, min_period_ns, buffer_mhz)
 
 
 def tightness(clock_ns, period_ns):

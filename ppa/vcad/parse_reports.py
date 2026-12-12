@@ -11,22 +11,35 @@ below the top (default 2).
 Only the standard library is used, so it runs on the VCAD VM as is.
 
 Columns
-  ppa_vivado.csv       config, part, tool, clock_ns, wns_ns, wpws_ns, fmax_mhz,
-                       lut, lutram, ff, carry, bram, dsp, dyn_power_w,
+  ppa_vivado.csv       config, part, tool, clock_ns, wns_ns, wpws_ns,
+                       min_period_ns, clock_buffer_fmax_mhz, fmax_mhz, lut,
+                       lutram, ff, carry, bram, uram, dsp, dyn_power_w,
                        static_power_w
   ppa_quartus.csv      config, part, tool, clock_ns, alm, ff, ram_blocks,
                        ram_bits, dsp, fmax_mhz, restricted_fmax_mhz
   ppa_vivado_hier.csv  config, instance, lut, ff, bram, dsp
 
-Fmax (Vivado) = 1000 / (clock_ns - wns_ns), capped at
-1000 / (clock_ns - wpws_ns), the minimum clock period the clock network and
-the clocked primitives allow. bram counts RAMB36 tiles; a RAMB18 is 0.5.
+Fmax (Vivado) is the lowest of three limits:
+  logic         1000 / (clock_ns - wns_ns)
+  cells         1000 / min_period_ns, the largest requirement in the "Pulse
+                Width Checks" of the timing report: a minimum period per cell
+                type, or twice a minimum high or low pulse width. A report
+                without that list falls back to 1000 / (clock_ns - wpws_ns).
+  clock buffer  clock_buffer_fmax_mhz, the data-sheet limit of the global
+                clock buffer of the part (BUFG_FMAX_MHZ). An out-of-context
+                run has no clock buffer, so the tool does not check it.
+bram counts RAMB36 tiles; a RAMB18 is 0.5.
 """
 import argparse
 import csv
 import os
 import re
 import sys
+
+
+# Clock-buffer limit per part: BUFGCE FMAX, DS925, speed grade -2 at 0.85 V.
+# Add the parts you target; a part that is not listed gets no buffer cap.
+BUFG_FMAX_MHZ = {"xczu7ev-ffvc1156-2-e": 775.0}
 
 
 def read(path):
@@ -68,16 +81,38 @@ def util_row(text, name, frac=False):
     return v if frac and v != int(v) else int(v)
 
 
-def vivado_fmax(clk, wns, wpws=None):
-    """Fmax in MHz from the clock period, the worst setup slack and, if known,
-    the worst pulse-width slack. None when the inputs do not allow it."""
+def pulse_min_period(timing_report):
+    """Shortest clock period the cells allow, in ns, from the "Pulse Width
+    Checks" of a Vivado timing report; 0.0 when the report has none.
+
+    Each line names a check and its requirement. A minimum period applies as it
+    is. A minimum high or low pulse width is half a period, so it counts twice.
+    """
+    period = 0.0
+    for kind, req in re.findall(
+            r"^(Min Period|Low Pulse Width|High Pulse Width)\s+\S+\s+\S+\s+\S+\s+([\d.]+)\s",
+            timing_report, re.M):
+        period = max(period, float(req) * (1.0 if kind == "Min Period" else 2.0))
+    return period
+
+
+def vivado_fmax(clk, wns, wpws=None, min_period=None, buffer_mhz=None):
+    """Fmax in MHz: the logic limit 1000 / (clk - wns), capped by the cells'
+    minimum period and by the clock buffer. None when clk or wns do not allow it.
+
+    min_period is the result of pulse_min_period(). Without it the worst
+    pulse-width slack stands in: clk - wpws is exact for a minimum-period check
+    and optimistic for a pulse-width check.
+    """
     if not clk or wns is None or clk - wns <= 0:
         return None
     fmax = 1000.0 / (clk - wns)
-    if wpws is not None and clk - wpws > 0:
-        # Clock-network pulse-width limit (BUFG/clock pin minimum period):
-        # the clock cannot run faster than this, however short the logic is.
+    if min_period:
+        fmax = min(fmax, 1000.0 / min_period)
+    elif wpws is not None and clk - wpws > 0:
         fmax = min(fmax, 1000.0 / (clk - wpws))
+    if buffer_mhz:
+        fmax = min(fmax, buffer_mhz)
     return fmax
 
 
@@ -97,18 +132,22 @@ def vivado(d):
         vals = m.group(1).split()
         if len(vals) >= 9:
             wpws = num(vals[8])
-    fmax = vivado_fmax(clk, wns, wpws)
+    min_period = pulse_min_period(tim)
+    buf = BUFG_FMAX_MHZ.get(s.get("part", "").lower())
+    fmax = vivado_fmax(clk, wns, wpws, min_period, buf)
     dyn = re.search(r"Dynamic \(W\)\s*\|\s*([\d.]+)", pwr)
     sta = re.search(r"Device Static \(W\)\s*\|\s*([\d.]+)", pwr)
     return {
         "part": s.get("part", ""), "tool": "Vivado " + s.get("version", ""),
         "clock_ns": clk, "wns_ns": wns, "wpws_ns": wpws,
+        "min_period_ns": min_period or "", "clock_buffer_fmax_mhz": buf or "",
         "fmax_mhz": round(fmax, 1) if fmax else "",
         "lut": util_row(util, "CLB LUTs") or util_row(util, "Slice LUTs"),
         "lutram": util_row(util, "LUT as Memory"),
         "ff": util_row(util, "CLB Registers") or util_row(util, "Slice Registers"),
         "carry": util_row(util, "CARRY8"),
         "bram": util_row(util, "Block RAM Tile", frac=True),
+        "uram": util_row(util, "URAM"),
         "dsp": util_row(util, "DSPs"),
         "dyn_power_w": num(dyn.group(1)) if dyn else "",
         "static_power_w": num(sta.group(1)) if sta else "",

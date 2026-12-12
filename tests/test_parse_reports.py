@@ -5,8 +5,9 @@ import pytest
 
 import parse_reports as pr
 
-VIVADO_COLUMNS = ["config", "part", "tool", "clock_ns", "wns_ns", "wpws_ns", "fmax_mhz", "lut",
-                  "lutram", "ff", "carry", "bram", "dsp", "dyn_power_w", "static_power_w"]
+VIVADO_COLUMNS = ["config", "part", "tool", "clock_ns", "wns_ns", "wpws_ns", "min_period_ns",
+                  "clock_buffer_fmax_mhz", "fmax_mhz", "lut", "lutram", "ff", "carry", "bram", "uram", "dsp",
+                  "dyn_power_w", "static_power_w"]
 QUARTUS_COLUMNS = ["config", "part", "tool", "clock_ns", "alm", "ff", "ram_blocks", "ram_bits",
                    "dsp", "fmax_mhz", "restricted_fmax_mhz"]
 HIER_COLUMNS = ["config", "instance", "lut", "ff", "bram", "dsp"]
@@ -22,8 +23,9 @@ def test_vivado_met_timing(fixtures):
     r = pr.vivado(str(fixtures / "runs" / "alpha" / "vivado"))
     assert r == {
         "part": "xczu7ev-ffvc1156-2-e", "tool": "Vivado 2099.1",
-        "clock_ns": 2.5, "wns_ns": 0.5, "wpws_ns": 0.7, "fmax_mhz": 500.0,
-        "lut": 1234, "lutram": 16, "ff": 2048, "carry": 12, "bram": 0, "dsp": 2,
+        "clock_ns": 2.5, "wns_ns": 0.5, "wpws_ns": 0.7,
+        "min_period_ns": "", "clock_buffer_fmax_mhz": 775.0, "fmax_mhz": 500.0,
+        "lut": 1234, "lutram": 16, "ff": 2048, "carry": 12, "bram": 0, "uram": 0, "dsp": 2,
         "dyn_power_w": 0.012, "static_power_w": 0.59,
     }
 
@@ -64,6 +66,49 @@ def test_vivado_without_reports_is_left_out(fixtures, tmp_path):
 def test_vivado_fmax(clk, wns, wpws, expect):
     got = pr.vivado_fmax(clk, wns, wpws)
     assert got == expect if expect is None else got == pytest.approx(expect)
+
+
+PULSE_CHECKS = """\
+Pulse Width Checks
+Check Type        Corner  Lib Pin             Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location  Pin
+Min Period        n/a     RAMB36E2/CLKARDCLK  n/a            1.569         2.500       0.931      RAMB36_X0Y0  u_ram/CLKARDCLK
+Min Period        n/a     FDRE/C              n/a            0.550         2.500       1.950      SLICE_X1Y1   q_reg[0]/C
+Low Pulse Width   Slow    RAMD32/CLK          n/a            0.573         1.250       0.677      SLICE_X2Y2   u_mem/RAMA/CLK
+High Pulse Width  Fast    FDRE/C              n/a            0.275         1.250       0.975      SLICE_X1Y1   q_reg[0]/C
+"""
+
+
+def test_pulse_min_period_reads_the_check_list():
+    # the block RAM needs 1.569 ns; the LUT RAM needs a low pulse of 0.573 ns, so 1.146 ns
+    assert pr.pulse_min_period(PULSE_CHECKS) == pytest.approx(1.569)
+    lutram_only = "\n".join(line for line in PULSE_CHECKS.splitlines() if "RAMB36" not in line) + "\n"
+    assert pr.pulse_min_period(lutram_only) == pytest.approx(1.146)
+    assert pr.pulse_min_period("no checks here\n") == 0.0
+
+
+@pytest.mark.parametrize("wns, min_period, buffer_mhz, expect", [
+    (1.9, 1.569, None, 1000 / 1.569),      # block RAM clock pin limits a short logic path
+    (1.9, 1.146, 775.0, 775.0),            # then the clock buffer does
+    (0.5, 1.569, 775.0, 500.0),            # the logic is the slowest: neither cap is active
+    (1.9, None, 775.0, 775.0),             # no check list and no slack: buffer only
+])
+def test_vivado_fmax_caps(wns, min_period, buffer_mhz, expect):
+    assert pr.vivado_fmax(2.5, wns, None, min_period, buffer_mhz) == pytest.approx(expect)
+
+
+def test_vivado_uses_the_check_list_and_the_buffer_of_the_part(fixtures, tmp_path):
+    d = tmp_path / "v"
+    d.mkdir()
+    src = fixtures / "runs" / "epsilon" / "vivado"
+    for name in ("summary.txt", "util.rpt"):
+        (d / name).write_text((src / name).read_text())
+    (d / "timing.rpt").write_text((src / "timing.rpt").read_text() + "\n" + PULSE_CHECKS)
+    r = pr.vivado(str(d))
+    # The slack alone gave 625 MHz (see above). The check list gives 1 / 1.569 ns = 637.3 MHz.
+    assert r["min_period_ns"] == pytest.approx(1.569) and r["clock_buffer_fmax_mhz"] == 775.0
+    assert r["fmax_mhz"] == 637.3
+    (d / "summary.txt").write_text((src / "summary.txt").read_text().replace("xczu7ev-ffvc1156-2-e", "other-part"))
+    assert pr.vivado(str(d))["clock_buffer_fmax_mhz"] == ""
 
 
 def test_vivado_empty_wns_gives_no_fmax(fixtures, tmp_path):
