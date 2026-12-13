@@ -93,16 +93,16 @@ def test_read_configs_rejects_bad_lines(tmp_path, text, message):
 
 def test_build_script(tmp_path):
     s = ry.build_script([tmp_path / "a.v", tmp_path / "b.sv"], "top", [("W", "8"), ("D", "16")],
-                        "xilinx", "xcup", tmp_path / "stat.txt", ["-noiopad"])
+                        "xilinx", "xcup", "stat.txt", ["-noiopad"])
     lines = s.splitlines()
     assert lines[0].startswith('read_verilog "') and lines[0].endswith('a.v"')
     assert lines[1].startswith('read_verilog -sv "')
     assert lines[2] == "chparam -set W 8 -set D 16 top"
     assert lines[3] == "synth_xilinx -family xcup -top top -flatten -noiopad"
-    assert lines[4].startswith('tee -o "') and lines[4].endswith('stat.txt" stat')
+    assert lines[4] == "tee -o stat.txt stat"      # unquoted: Yosys 0.33 keeps quotes
     assert "\\" not in s                                    # forward slashes on every platform
 
-    s = ry.build_script([tmp_path / "a.v"], "top", [], "alm", "cyclonev", tmp_path / "s.txt")
+    s = ry.build_script([tmp_path / "a.v"], "top", [], "alm", "cyclonev", "s.txt")
     assert "chparam" not in s
     assert "synth_intel_alm -family cyclonev -top top" in s
 
