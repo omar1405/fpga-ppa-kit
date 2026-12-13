@@ -18,6 +18,7 @@ all: test
 test: lint check-configs pytest sim yosys   ## everything CI runs
 
 quick: lint check-configs        ## under a minute: no Yosys runs, short simulation
+	mkdir -p build
 	$(PYTEST) -m "not yosys"
 	$(PY) scripts/run_tests.py --quick
 
@@ -39,6 +40,7 @@ check-configs:   ## tops, clock ports and parameter names of every config list
 	done
 
 pytest:          ## parsers, report generator, Fmax search, Yosys flow on the examples
+	mkdir -p build
 	$(PYTEST)
 
 sim:             ## Icarus Verilog regression of the examples against the Python model
