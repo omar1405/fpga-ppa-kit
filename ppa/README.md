@@ -8,6 +8,8 @@ All flows use the same [`files.txt`](files.txt) and [`configs.txt`](configs.txt)
 | [Vivado](vcad/vivado.tcl) | `xczu7ev-ffvc1156-2-e` (ZCU104) | Out-of-context synthesis, placement, routing, timing, and vectorless power |
 | [Quartus Prime Pro](vcad/quartus.tcl) | Installed Agilex 3 device | Synthesis, fit, and timing with virtual pins |
 
+For standard cells, see the [SKY130 flow](asic/README.md).
+
 ## Vendor tools
 
 Run the launcher on Linux. It uses CMC launchers when present and otherwise resolves the tool binaries on `PATH`. Set `VIVADO_CSH` or `QUARTUS_CSH` to use alternate CMC launchers. Use `VIVADO_PART` and `QUARTUS_PART` to select devices.

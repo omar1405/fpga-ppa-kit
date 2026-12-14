@@ -13,6 +13,10 @@ If ppa/results/ppa_yosys.csv exists (ppa/yosys/run_yosys.py), a second block,
 "Yosys estimate", lists the configurations that have no vendor result yet. It
 is labelled as a pre-route estimate and disappears row by row as vendor
 results arrive. The same CSV is drawn to docs/img/ppa_yosys.png.
+
+If the README has the markers <!-- ASIC-TABLE:BEGIN --> and
+<!-- ASIC-TABLE:END -->, ppa/results/ppa_sky130.csv (ppa/asic/run_asic.sh) goes
+between them, in the order of ppa/configs_asic.txt.
 """
 import argparse
 import csv
@@ -22,6 +26,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 RES = ROOT / "ppa" / "results"
 BEGIN, END = "<!-- PPA-TABLE:BEGIN -->", "<!-- PPA-TABLE:END -->"
+ASIC_BEGIN, ASIC_END = "<!-- ASIC-TABLE:BEGIN -->", "<!-- ASIC-TABLE:END -->"
 COLORS = {"vivado": "#257de0", "quartus": "#f47230"}
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 
@@ -41,10 +46,10 @@ def load(tool):
         return {r["config"]: r for r in csv.DictReader(f)}
 
 
-def configs():
+def configs(name="configs.txt"):
     """(name, top, clock_ns, params) in the order of ppa/configs.txt."""
     out = []
-    for line in (ROOT / "ppa" / "configs.txt").read_text().splitlines():
+    for line in (ROOT / "ppa" / name).read_text().splitlines():
         parts = line.split()
         if not parts or parts[0].startswith("#"):
             continue
@@ -71,6 +76,15 @@ def lut_cell(row):
     return lut + (f" ({f(ram)} as RAM)" if ram else "")
 
 
+def bram_cell(row):
+    """Block RAM tiles, with the UltraRAM blocks in brackets."""
+    try:
+        ultra = int(float(row.get("uram") or 0))
+    except ValueError:
+        ultra = 0
+    return f(row.get("bram"), 1) + (f" (+{ultra} URAM)" if ultra else "")
+
+
 def table():
     viv, qua = load("vivado"), load("quartus")
     head = "| Config | Parameters | LUT | FF | BRAM | DSP | Fmax (MHz) | Dynamic power (mW) |"
@@ -87,7 +101,7 @@ def table():
         except (KeyError, TypeError, ValueError):
             pw = "n/a"
         row = (f"| `{name}` | {params.replace(',', ', ') or '(defaults)'} | {lut} "
-               f"| {f(v.get('ff')) if v else 'n/a'} | {f(v.get('bram'), 1) if v else 'n/a'} "
+               f"| {f(v.get('ff')) if v else 'n/a'} | {bram_cell(v) if v else 'n/a'} "
                f"| {f(v.get('dsp')) if v else 'n/a'} | {f(v.get('fmax_mhz')) if v else 'n/a'} | {pw} |")
         if qua:
             row += (f" {f(q.get('alm')) if q else 'n/a'} | {f(q.get('ff')) if q else 'n/a'} "
@@ -150,6 +164,29 @@ def yosys_block(viv, qua):
         "for this family.",
     ]
     return lines
+
+
+def asic_table():
+    runs = load("sky130")
+    rows = ["| Config | Parameters | Clock (MHz) | Setup slack (ns) | Cells | Cell area (µm²) "
+            "| Core area (µm²) | Power (mW) | Clock tree share |",
+            "|---|---|--:|--:|--:|--:|--:|--:|--:|"]
+    for name, _top, clock, params in configs("configs_asic.txt"):
+        a = runs.get(name)
+        if not a:
+            continue
+        share = 100 * float(a["clock_mw"]) / float(a["power_mw"])
+        rows.append(f"| `{name}` | {params.replace(',', ', ')} | {f(1000 / clock)} | {f(a['setup_slack_ns'], 2)} "
+                    f"| {f(a['cells'])} | {f(a['cell_area_um2'])} | {f(a['core_area_um2'])} "
+                    f"| {f(a['power_mw'], 2)} | {share:.0f}% |")
+    return "\n".join(rows)
+
+
+def replace_between(text, begin, end, body):
+    if begin not in text or end not in text:
+        return None
+    head, rest = text.split(begin, 1)
+    return f"{head}{begin}\n{body}\n{end}{rest.split(end, 1)[1]}"
 
 
 def style_axis(ax, title):
@@ -280,11 +317,11 @@ def main(argv=None):
         set_root(a.root)
     readme = ROOT / "README.md"
     text = readme.read_text(encoding="utf-8")
-    if BEGIN not in text or END not in text:
+    new = replace_between(text, BEGIN, END, table())
+    if new is None:
         sys.exit("README.md has no PPA-TABLE markers")
-    head, rest = text.split(BEGIN, 1)
-    _, tail = rest.split(END, 1)
-    new = f"{head}{BEGIN}\n{table()}\n{END}{tail}"
+    if ASIC_BEGIN in new:
+        new = replace_between(new, ASIC_BEGIN, ASIC_END, asic_table()) or new
     if a.check:
         if new != text:
             sys.exit("README.md PPA table is out of date: run python scripts/ppa_report.py")

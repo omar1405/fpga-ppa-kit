@@ -1,0 +1,10 @@
+# SKY130 runs: NAME TOP CLK_NS PARAMS. All at 250 MHz.
+# A memory here is built from flip-flops, so the FIFOs stay small.
+mul_s16x16_p3  mult_pipe   4.0  AW=16,BW=16,SIGNED=1,STAGES=3
+mul_s27x18_p4  mult_pipe   4.0  AW=27,BW=18,SIGNED=1,STAGES=4
+mul_u32x32_p4  mult_pipe   4.0  AW=32,BW=32,SIGNED=0,STAGES=4
+fifo_w8_d16    sync_fifo   4.0  DW=8,DEPTH=16
+fifo_w32_d64   sync_fifo   4.0  DW=32,DEPTH=64
+add_n4_w16     adder_tree  4.0  N=4,W=16,SIGNED=0
+add_n16_w16    adder_tree  4.0  N=16,W=16,SIGNED=0
+add_n64_w32    adder_tree  4.0  N=64,W=32,SIGNED=0

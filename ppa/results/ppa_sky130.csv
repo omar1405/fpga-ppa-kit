@@ -1,0 +1,9 @@
+config,library,tool,clock_ns,setup_slack_ns,hold_slack_ns,reg2reg_slack_ns,cells,cell_area_um2,core_area_um2,drc,signal_opens,power_mw,internal_mw,switching_mw,leakage_mw,clock_mw,macro_mw,activity,annotated_pct
+add_n16_w16,sky130_fd_sc_hd tt 25C 1.80V,Genus and Innovus 23.14-s088_1,4.0,0.750,0.295,0.750,1172,15932.781,24319.5744,0,0,7.463,5.378,2.085,6.61e-06,1.099,0,simulation,100
+add_n4_w16,sky130_fd_sc_hd tt 25C 1.80V,Genus and Innovus 23.14-s088_1,4.0,0.505,0.290,0.805,268,3891.232,5885.6448,0,0,1.799,1.294,0.5043,1.61e-06,0.3151,0,simulation,100
+add_n64_w32,sky130_fd_sc_hd tt 25C 1.80V,Genus and Innovus 23.14-s088_1,4.0,0.044,0.294,0.044,12217,136236.912,205829.9072,0,0,63.43,43.35,20.08,5.806e-05,8.212,0,simulation,100
+fifo_w32_d64,sky130_fd_sc_hd tt 25C 1.80V,Genus and Innovus 23.14-s088_1,4.0,0.259,0.277,0.259,3831,57341.245,86618.0736,0,0,4.47,2.549,1.921,2.33e-05,1.298,0,simulation,100
+fifo_w8_d16,sky130_fd_sc_hd tt 25C 1.80V,Genus and Innovus 23.14-s088_1,4.0,1.362,0.290,1.362,403,5370.150,8007.68,0,0,0.9332,0.6987,0.2345,2.32e-06,0.2755,0,simulation,100
+mul_s16x16_p3,sky130_fd_sc_hd tt 25C 1.80V,Genus and Innovus 23.14-s088_1,4.0,0.130,0.295,0.130,870,11188.230,16995.0496,0,0,5.174,3.276,1.898,4.64e-06,0.6309,0,simulation,100
+mul_s27x18_p4,sky130_fd_sc_hd tt 25C 1.80V,Genus and Innovus 23.14-s088_1,4.0,0.136,0.301,0.136,1723,21852.208,32949.1008,0,0,10.42,6.224,4.193,9.06e-06,1.195,0,simulation,100
+mul_u32x32_p4,sky130_fd_sc_hd tt 25C 1.80V,Genus and Innovus 23.14-s088_1,4.0,0.062,0.306,0.062,3217,43354.080,65395.2192,0,0,20.97,12.7,8.268,1.747e-05,2.349,0,simulation,100

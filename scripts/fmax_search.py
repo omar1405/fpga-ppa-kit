@@ -15,7 +15,7 @@ The tight-clock method (one run per configuration)
 --------------------------------------------------
 Place and route stop optimising once timing is met, so a loose clock hides
 how fast the design can go. Constrain the clock tighter than the design can
-reach (CLK_NS of 2.0 to 2.5 for logic that should run at 400 MHz or more) and
+reach (for a 250 MHz goal, a CLK_NS of 2.0 to 2.5 instead of 4.0) and
 read the worst negative slack (WNS):
 
     achieved period = T - WNS            (WNS is negative when timing fails)

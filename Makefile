@@ -35,6 +35,7 @@ lint:            ## Verilator -Wall on the example RTL, default and corner param
 
 check-configs:   ## tops, clock ports and parameter names of every config list
 	$(PY) scripts/check_configs.py
+	$(PY) scripts/check_configs.py --configs ppa/configs_asic.txt
 	for e in $(EXAMPLES); do \
 	  $(PY) scripts/check_configs.py --files examples/$$e/files.txt --configs examples/$$e/configs.txt || exit 1; \
 	done
